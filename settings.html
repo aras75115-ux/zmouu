@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>الإعدادات — حانوت الزموري</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="toast-container" id="toast-container"></div>
+<header class="topbar">
+  <div class="store-name"><div class="store-logo">🏪</div> حانوت الزموري</div>
+  <nav class="main-nav">
+    <a href="index.html"     class="nav-btn"><i data-lucide="scan-line"></i> البيع</a>
+    <a href="inventory.html" class="nav-btn"><i data-lucide="package"></i> المخزون</a>
+    <a href="customers.html" class="nav-btn"><i data-lucide="users"></i> الزبائن</a>
+    <a href="reports.html"   class="nav-btn"><i data-lucide="bar-chart-2"></i> التقارير</a>
+    <a href="settings.html"  class="nav-btn active"><i data-lucide="settings"></i> الإعدادات</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="topbar-date" id="current-date"></div>
+    <button class="hamburger" onclick="toggleNav()"><i data-lucide="menu"></i></button>
+  </div>
+</header>
+<nav class="nav-drawer" id="nav-drawer">
+  <a href="index.html"     class="nav-btn"><i data-lucide="scan-line"></i> البيع</a>
+  <a href="inventory.html" class="nav-btn"><i data-lucide="package"></i> المخزون</a>
+  <a href="customers.html" class="nav-btn"><i data-lucide="users"></i> الزبائن</a>
+  <a href="reports.html"   class="nav-btn"><i data-lucide="bar-chart-2"></i> التقارير</a>
+  <a href="settings.html"  class="nav-btn active"><i data-lucide="settings"></i> الإعدادات</a>
+</nav>
+
+<main class="page-layout">
+  <div class="page-header"><h1>⚙️ الإعدادات</h1></div>
+
+  <div class="settings-grid">
+    <div class="settings-card">
+      <h3><i data-lucide="store"></i> معلومات الحانوت</h3>
+      <div class="form-grid">
+        <div class="form-group full"><label>اسم الحانوت</label><input type="text" id="s-store-name" value="حانوت الزموري"/></div>
+        <div class="form-group full"><label>العنوان</label><input type="text" id="s-address" placeholder="الحي، المدينة..."/></div>
+        <div class="form-group"><label>الهاتف</label><input type="tel" id="s-phone"/></div>
+        <div class="form-group"><label>رسالة الفاتورة</label><input type="text" id="s-receipt-msg" value="شكراً على زيارتكم!"/></div>
+      </div>
+      <button class="btn btn-success" onclick="saveStoreSettings()"><i data-lucide="save"></i> حفظ الإعدادات</button>
+    </div>
+
+    <div class="settings-card">
+      <h3><i data-lucide="tag"></i> فئات المنتجات</h3>
+      <div id="cat-list-settings"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <input type="text" id="new-cat-input" placeholder="اسم الفئة الجديدة..." style="flex:1"/>
+        <button class="btn btn-success" onclick="addCategory()"><i data-lucide="plus"></i> إضافة</button>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3><i data-lucide="hard-drive"></i> النسخ الاحتياطي</h3>
+      <p class="hint">احفظ نسخة من كل بيانات الحانوت — منتجات، مبيعات، زبائن. يمكنك استعادتها في أي وقت.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="exportBackup()"><i data-lucide="download"></i> تحميل نسخة احتياطية</button>
+        <label class="btn btn-secondary" style="cursor:pointer">
+          <i data-lucide="upload"></i> استعادة نسخة
+          <input type="file" id="restore-file" accept=".json" style="display:none" onchange="importBackup(event)"/>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-card danger-card">
+      <h3><i data-lucide="alert-triangle"></i> منطقة الخطر</h3>
+      <p class="hint">⚠️ هذه العمليات لا يمكن التراجع عنها. تأكد قبل المتابعة.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-danger" onclick="resetSales()"><i data-lucide="trash-2"></i> حذف كل المبيعات</button>
+        <button class="btn btn-danger" onclick="resetAll()"><i data-lucide="rotate-ccw"></i> إعادة ضبط كل شيء</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/db.js"></script>
+<script src="js/settings.js"></script>
+<script>lucide.createIcons(); function toggleNav(){ document.getElementById('nav-drawer').classList.toggle('open'); }</script>
+</body>
+</html>

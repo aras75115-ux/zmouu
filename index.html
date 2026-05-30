@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>حانوت الزموري — البيع</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div class="toast-container" id="toast-container"></div>
+
+<header class="topbar">
+  <div class="store-name">
+    <div class="store-logo">🏪</div>
+    حانوت الزموري
+  </div>
+  <nav class="main-nav">
+    <a href="index.html"     class="nav-btn active"><i data-lucide="scan-line"></i> البيع</a>
+    <a href="inventory.html" class="nav-btn"><i data-lucide="package"></i> المخزون</a>
+    <a href="customers.html" class="nav-btn"><i data-lucide="users"></i> الزبائن</a>
+    <a href="reports.html"   class="nav-btn"><i data-lucide="bar-chart-2"></i> التقارير</a>
+    <a href="settings.html"  class="nav-btn"><i data-lucide="settings"></i> الإعدادات</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="topbar-date" id="current-date"></div>
+    <button class="hamburger" onclick="toggleNav()" aria-label="القائمة">
+      <i data-lucide="menu"></i>
+    </button>
+  </div>
+</header>
+
+<nav class="nav-drawer" id="nav-drawer">
+  <a href="index.html"     class="nav-btn active"><i data-lucide="scan-line"></i> البيع</a>
+  <a href="inventory.html" class="nav-btn"><i data-lucide="package"></i> المخزون</a>
+  <a href="customers.html" class="nav-btn"><i data-lucide="users"></i> الزبائن</a>
+  <a href="reports.html"   class="nav-btn"><i data-lucide="bar-chart-2"></i> التقارير</a>
+  <a href="settings.html"  class="nav-btn"><i data-lucide="settings"></i> الإعدادات</a>
+</nav>
+
+<main class="pos-layout">
+
+  <!-- PRODUCTS PANEL -->
+  <section class="panel">
+    <div class="panel-header">
+      <i data-lucide="shopping-bag"></i>
+      <h2>المنتجات</h2>
+      <span class="badge" id="total-products-badge">0 منتوج</span>
+    </div>
+    <div class="search-bar">
+      <i data-lucide="search"></i>
+      <input type="text" id="search-input" placeholder="بحث بالاسم أو الباركود..."/>
+      <button class="icon-btn" title="باركود"><i data-lucide="scan"></i></button>
+    </div>
+    <div class="categories" id="cat-list"></div>
+    <div class="products-grid" id="products-grid"></div>
+  </section>
+
+  <!-- CART PANEL -->
+  <aside class="panel">
+    <div class="panel-header">
+      <i data-lucide="receipt"></i>
+      <h2>الفاتورة</h2>
+      <span class="badge blue" id="cart-count-badge">0 منتوج</span>
+    </div>
+    <div class="customer-row">
+      <i data-lucide="user"></i>
+      <span>زبون:</span>
+      <span id="selected-customer">بدون حساب</span>
+      <button class="link-btn" onclick="openCustomerPicker()">اختيار</button>
+    </div>
+    <div class="cart-items" id="cart-list">
+      <div class="cart-empty">
+        <i data-lucide="shopping-cart"></i>
+        اضغط على منتوج لإضافته
+      </div>
+    </div>
+    <div class="cart-summary">
+      <div class="sum-row"><span>المجموع الفرعي</span><span id="subtotal">0.00 د.م</span></div>
+      <div class="sum-row discount-row">
+        <label>تخفيض %</label>
+        <input type="number" id="discount-pct" min="0" max="100" value="0" style="width:65px;text-align:center"/>
+      </div>
+      <div class="sum-row"><span>قيمة التخفيض</span><span class="green" id="discount-display">- 0.00 د.م</span></div>
+      <div class="sum-row total-row"><span>الإجمالي</span><span id="grand-total">0.00 د.م</span></div>
+    </div>
+    <div class="pay-actions">
+      <button class="btn btn-secondary" onclick="clearCart()"><i data-lucide="trash-2"></i> إلغاء</button>
+      <button class="btn btn-warning"   onclick="saveDebt()"><i data-lucide="clock"></i> آجل</button>
+      <button class="btn btn-success full-width" onclick="confirmSale()"><i data-lucide="check-circle"></i> تأكيد البيع نقداً</button>
+    </div>
+  </aside>
+</main>
+
+<!-- CUSTOMER PICKER MODAL -->
+<div class="modal-overlay" id="customer-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>اختيار زبون</h3>
+      <button class="close-btn" onclick="closeCustomerPicker()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="customer-list">
+      <input type="text" id="customer-search" placeholder="بحث بالاسم أو الهاتف..." oninput="filterCustomers()"/>
+      <div id="customer-list-items"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receipt-modal" style="display:none">
+  <div class="modal receipt">
+    <div class="receipt-header">
+      <div class="r-logo">🏪</div>
+      <h3 id="receipt-store-name">حانوت الزموري</h3>
+      <p id="receipt-date"></p>
+    </div>
+    <div id="receipt-items"></div>
+    <div class="receipt-total">الإجمالي: <span id="receipt-total"></span> د.م</div>
+    <div class="receipt-footer" id="receipt-msg">شكراً على زيارتكم!</div>
+    <div class="modal-actions">
+      <button class="btn btn-success" onclick="printReceipt()"><i data-lucide="printer"></i> طباعة</button>
+      <button class="btn btn-secondary" onclick="closeReceipt()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/pos.js"></script>
+<script>
+  lucide.createIcons();
+  function toggleNav() {
+    document.getElementById('nav-drawer').classList.toggle('open');
+  }
+</script>
+</body>
+</html>
